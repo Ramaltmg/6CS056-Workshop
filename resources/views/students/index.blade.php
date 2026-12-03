@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', 'Students')
@@ -6,7 +7,10 @@
 
 <h1>Students</h1>
 
-<a href="/students/create">Add Student</a>
+{{-- Only admin can add students --}}
+@if(auth()->user()->role === 'admin')
+    <a href="{{ route('students.create') }}">Add Student</a>
+@endif
 
 @if(session('success'))
     <x-alert type="success">
@@ -23,7 +27,10 @@
             <th>Phone</th>
             <th>Address</th>
             <th>Date of Birth</th>
-            <th>Actions</th>
+
+            @if(auth()->user()->role === 'admin')
+                <th>Actions</th>
+            @endif
         </tr>
     </thead>
 
@@ -37,24 +44,30 @@
                 <td>{{ $student->address }}</td>
                 <td>{{ $student->date_of_birth }}</td>
 
-                <td>
-                    <a href="/students/{{ $student->id }}/edit">
-                        Edit
-                    </a>
+                {{-- Only admin can edit or delete --}}
+                @if(auth()->user()->role === 'admin')
+                    <td>
+                        <a href="{{ route('students.edit', $student->id) }}">
+                            Edit
+                        </a>
 
-                    <form
-                        action="/students/{{ $student->id }}"
-                        method="POST"
-                        style="display:inline;"
-                    >
-                        @csrf
-                        @method('DELETE')
+                        <form
+                            action="{{ route('students.destroy', $student->id) }}"
+                            method="POST"
+                            style="display:inline;"
+                        >
+                            @csrf
+                            @method('DELETE')
 
-                        <button type="submit">
-                            Delete
-                        </button>
-                    </form>
-                </td>
+                            <button
+                                type="submit"
+                                onclick="return confirm('Are you sure you want to delete this student?')"
+                            >
+                                Delete
+                            </button>
+                        </form>
+                    </td>
+                @endif
             </tr>
         @endforeach
     </tbody>

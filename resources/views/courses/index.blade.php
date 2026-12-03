@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', 'Courses')
@@ -12,7 +13,7 @@
     </x-alert>
 @endif
 
-<a href="/courses/create">Add New Course</a>
+<a href="{{ route('courses.create') }}">Add New Course</a>
 
 <br><br>
 
@@ -36,18 +37,34 @@
                 <td>{{ $course->description }}</td>
                 <td>{{ $course->fee }}</td>
                 <td>{{ $course->duration }}</td>
+
                 <td>
-                    <a href="/courses/{{ $course->id }}/edit">Edit</a>
+                    @if(auth()->user()->role === 'admin' ||
+                        $course->user_id === auth()->id())
 
-                    <form action="/courses/{{ $course->id }}" method="POST">
-                        @csrf
-                        @method('DELETE')
+                        <a href="{{ route('courses.edit', $course->id) }}">
+                            Edit
+                        </a>
 
-                        <button type="submit"
-                            onclick="return confirm('Delete this course?')">
-                            Delete
-                        </button>
-                    </form>
+                        <form
+                            action="{{ route('courses.destroy', $course->id) }}"
+                            method="POST"
+                            style="display:inline;"
+                        >
+                            @csrf
+                            @method('DELETE')
+
+                            <button
+                                type="submit"
+                                onclick="return confirm('Delete this course?')"
+                            >
+                                Delete
+                            </button>
+                        </form>
+
+                    @else
+                        No actions available
+                    @endif
                 </td>
             </tr>
         @empty
@@ -60,6 +77,6 @@
 
 <br>
 
-<a href="/students">Go to Students</a>
+<a href="{{ route('students.index') }}">Go to Students</a>
 
 @endsection

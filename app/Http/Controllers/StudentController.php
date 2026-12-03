@@ -16,12 +16,16 @@ class StudentController extends Controller
 
     public function create()
     {
+        abort_unless(auth()->user()->role === 'admin', 403);
+
         return view('students.create');
     }
 
     public function store(Request $request)
     {
-        $request->validate([
+        abort_unless(auth()->user()->role === 'admin', 403);
+
+        $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:students,email',
             'phone' => 'required|string|max:20',
@@ -29,13 +33,7 @@ class StudentController extends Controller
             'date_of_birth' => 'nullable|date',
         ]);
 
-        Student::create($request->only([
-            'name',
-            'email',
-            'phone',
-            'address',
-            'date_of_birth',
-        ]));
+        Student::create($validated);
 
         return redirect('/students')
             ->with('success', 'Student created successfully.');
@@ -43,12 +41,16 @@ class StudentController extends Controller
 
     public function edit(Student $student)
     {
+        abort_unless(auth()->user()->role === 'admin', 403);
+
         return view('students.edit', compact('student'));
     }
 
     public function update(Request $request, Student $student)
     {
-        $request->validate([
+        abort_unless(auth()->user()->role === 'admin', 403);
+
+        $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:students,email,' . $student->id,
             'phone' => 'required|string|max:20',
@@ -56,13 +58,7 @@ class StudentController extends Controller
             'date_of_birth' => 'nullable|date',
         ]);
 
-        $student->update($request->only([
-            'name',
-            'email',
-            'phone',
-            'address',
-            'date_of_birth',
-        ]));
+        $student->update($validated);
 
         return redirect('/students')
             ->with('success', 'Student updated successfully.');
@@ -70,6 +66,8 @@ class StudentController extends Controller
 
     public function destroy(Student $student)
     {
+        abort_unless(auth()->user()->role === 'admin', 403);
+
         $student->delete();
 
         return redirect('/students')

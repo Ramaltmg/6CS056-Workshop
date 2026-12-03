@@ -2,14 +2,41 @@
 
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\CourseController;
+use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 
+// Public homepage
 Route::get('/', function () {
-    return redirect('/students');
+    return redirect('/courses');
 });
 
-Route::resource('students', StudentController::class)
-    ->except(['show']);
+// Guest routes (Login and Registration)
+Route::middleware('guest')->group(function () {
 
-Route::resource('courses', CourseController::class)
-    ->except(['show']);
+    Route::get('/login', [AuthController::class, 'showLogin'])
+        ->name('login');
+
+    Route::post('/login', [AuthController::class, 'login'])
+        ->name('login.submit');
+
+    Route::get('/register', [AuthController::class, 'showRegister'])
+        ->name('register');
+
+    Route::post('/register', [AuthController::class, 'register'])
+        ->name('register.submit');
+
+});
+
+// Authenticated routes
+Route::middleware('auth')->group(function () {
+
+    Route::post('/logout', [AuthController::class, 'logout'])
+        ->name('logout');
+
+    Route::resource('students', StudentController::class)
+        ->except(['show']);
+
+    Route::resource('courses', CourseController::class)
+        ->except(['show']);
+
+});
